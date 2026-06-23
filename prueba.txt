@@ -1,0 +1,303 @@
+================================================================
+   EXAMEN DE MEDIO TÉRMINO — PROGRAMACIÓN AVANZADA EN C++
+   Universidad San Francisco de Quito — USFQ
+
+   "El software y las catedrales son casi lo mismo:
+    primero las construimos, luego rezamos."
+
+   Nombre: Leandro Crespo Ruiz______________________
+   Fecha:  2026-06-23_______________________________
+   Nota:   _______ / 100
+
+   Instrucciones:
+   - Duración: 60 minutos
+   - Puedes usar el IDE para la Sección C únicamente
+   - Las secciones A y B son SIN computadora — papel y lápiz
+   - En preguntas de código: la sintaxis debe ser C++ válido
+   - Justifica tus respuestas conceptuales — una respuesta
+     sin explicación recibe puntaje parcial
+
+   Distribución de tiempo recomendada:
+   - Sección A (30 pts):  12–15 minutos  → no más de 15
+   - Sección B (25 pts):  15–18 minutos  → no más de 18
+   - Sección C (45 pts):  25–30 minutos  → es la sección
+     que más puntos vale, no la dejes para el final
+   - Puntos extra:        solo si terminas antes de los 60 min
+
+   CONSEJO: si llegas a los 25 minutos y aún estás en A o B,
+   pasa a C de inmediato — vale casi la mitad del examen.
+================================================================
+
+
+╔══════════════════════════════════════════════════════════════╗
+║  SECCIÓN A — TEORÍA CONCEPTUAL            (SIN IDE) 30 pts ║
+╚══════════════════════════════════════════════════════════════╝
+
+────────────────────────────────────────────────────────────────
+A1. (2 pts) ¿En qué momento determina C++ el tipo de una
+variable, y qué ventaja concreta da eso al programador?
+
+  Al momento de declarar la variable (el usuario declara el tipo).
+  Da la ventaja de que se sepa exactamente con que tipo de dato se
+  está trabajando.
+  
+────────────────────────────────────────────────────────────────
+A2. (6 pts) Una función en C++ puede recibir sus argumentos
+de tres formas distintas.
+Nombra cada forma con su término técnico en C++, explica
+qué ocurre con el argumento original en cada caso, y da
+un ejemplo de situación real donde usarías cada una.
+
+  Primera forma — nombre técnico: Por valor. Se crea una copia del
+  valor que se pasó como argumento. Puede servir cuando no queremos
+  alterar el valor original con el que se trabajó._______________
+
+  Segunda forma — nombre técnico: Por referencia. Es cuando el 
+  valor que pasó como argumento ahora tiene un alias. Si alteramos
+  el valor del alias, el original también cambia. Nos sirve cuando
+  queremos alterar el valor original de la variable.
+  
+  Tercera forma — nombre técnico: Por puntero. Obtenemos la ___
+  direccion de memoria del valor con el que trabajaremos. Sirve _
+  cuando queremos que el valor que se encuentra en ese espacio de
+  memoria cambie.
+  
+────────────────────────────────────────────────────────────────
+A3. (4 pts) En C++, el símbolo * tiene más de un significado
+según el contexto en que aparece. Lo mismo ocurre con &.
+Enfócate en los usos relacionados con punteros y referencias
+— no en los operadores aritméticos.
+
+  Explica los usos de * relacionados con punteros,
+  con un ejemplo de una línea para cada uno:
+
+  Cuando declaramos una variable con * significa que es un puntero
+  al tipo de dato que se declaró. Si utilizamos * con un puntero 
+  obtenemos el valor que se encontraba en la direccion de memoria.
+  int* p = &a; <- el * es usado para declarar un puntero
+  *p = 10; <- el * es usado para poder trabajar con el valor de la memoria
+  
+  Explica los usos de & relacionados con punteros y referencias,
+  con un ejemplo de una línea para cada uno:
+
+  Cuando se utiliza & con una variable obtenemos la direccion de 
+  memoria de esa variable. Cuando utilizamos & como argumento de 
+  una función esta pasa como un alias.
+  int* p = &a; <- obtenemos la direccion de memoria de a
+  void cambiarValor(int& a) <- el valor de a cambia si la funcion lo modifica
+────────────────────────────────────────────────────────────────
+A4. (6 pts) Completa la tabla con el valor de cada expresión
+después de ejecutar este bloque. Trabaja A MANO — no uses IDE.
+
+  int x = 8;
+  int* p = &x;
+  int** pp = &p;
+
+  ┌──────────────────────────┬─────────────────────────────┐
+  │ Expresión                │ Valor / resultado           │
+  ├──────────────────────────┼─────────────────────────────┤
+  │ x                        │ 8                           │
+  │ *p                       │ 8                           │
+  │ **pp                     │ 8                           │
+  │ &x == p                  │ 1                           │
+  │ *p = 20; → valor de x    │ 20                          │
+  │ **pp después de *p = 20  │ 20                          │
+  └──────────────────────────┴─────────────────────────────┘
+
+────────────────────────────────────────────────────────────────
+A5. (4 pts) Después de liberar memoria con delete, un
+programador experimentado siempre escribe una línea más.
+¿Cuál es esa línea? ¿Por qué es necesaria? ¿Qué problema
+evita concretamente?
+
+  La línea: p = nullptr;_____________________________________
+
+  Por qué:
+  Porque ahora que borramos el valor en la direccion de memoria _
+  no se sabe que hay ahí, entonces para evitar un dangling pointer.
+
+  Qué problema evita:
+  Evita que trabajemos con un valor desconocido (dangling pointer).
+  _______________________________________________________________
+────────────────────────────────────────────────────────────────
+A6. (8 pts) Lee el siguiente código. NO lo ejecutes —
+razona en papel.
+
+  #include <iostream>
+  using namespace std;
+
+  class Caja {
+  private:
+      int* datos;
+      int n;
+  public:
+      Caja(int tam) : n(tam) {
+          datos = new int[n];
+          for (int i = 0; i < n; i++)
+              datos[i] = i * 10;
+      }
+
+      ~Caja() {
+          delete[] datos;
+          datos = nullptr;
+      }
+
+      int obtener(int i) const {
+          return datos[i];
+      }
+  };
+
+  int main() {
+      Caja c1(3);
+      Caja* c2 = new Caja(2);
+
+      cout << c1.obtener(0) << endl;   // línea 1
+      cout << c2->obtener(1) << endl;  // línea 2
+
+      delete c2;
+      c2 = nullptr;
+
+      return 0;
+  }
+
+  a) (3 pts) Escribe la salida EXACTA del programa.
+     0
+     10
+
+  b) (2 pts) ¿Qué ocurre en memoria cuando se ejecuta
+     delete c2? Sé específico — ¿qué se destruye y en qué
+     orden?
+     Se borra cada uno de los valores en memoria que habia __
+     ocupado c2. En orden de c[0] hasta c[n].________________
+
+  c) (3 pts) Si en lugar de delete c2 escribieras
+     c2 = nullptr sin hacer delete primero, ¿qué problema
+     ocurriría? ¿Cómo se llama ese problema?
+     El espacio en memoria que ocupa c2 no sería liberado. A 
+     esto se le llama memory leak.___________________________
+
+
+╔══════════════════════════════════════════════════════════════╗
+║  SECCIÓN B — ANÁLISIS DE CÓDIGO           (SIN IDE) 25 pts ║
+╚══════════════════════════════════════════════════════════════╝
+
+────────────────────────────────────────────────────────────────
+B1. (10 pts) El siguiente código COMPILA sin errores pero
+produce un resultado incorrecto o tiene un problema grave
+en ejecución. Identifica QUÉ está mal, POR QUÉ ocurre,
+y cómo corregirlo.
+
+  PISTA: no busques errores de sintaxis — el compilador
+  no encontró ninguno. Busca errores de lógica o de diseño.
+
+  #include <iostream>
+  using namespace std;
+
+  class Contador {
+  private:
+      int valor;
+  public:
+      Contador(int v) : valor(v) {}
+
+      int getValor() { return valor; }
+
+      void setValor(int nuevo) {
+          valor = nuevo;
+      }
+  };
+
+  void incrementar(Contador c) {
+      c.setValor(c.getValor() + 1);
+  }
+
+  int main() {
+      Contador cnt(0);
+      incrementar(cnt);
+      incrementar(cnt);
+      incrementar(cnt);
+      cout << cnt.getValor() << endl;
+      return 0;
+  }
+
+  ¿Qué imprime realmente? 0__________
+
+  El programador esperaba que imprimiera 3. ¿Por qué imprime
+  eso en cambio? Explica el mecanismo exacto.
+  Al pasar Contaror c como valor, se crea una copia del valor en 
+  vez de trabajar con el valor original. El original no cambia. _
+
+  ¿Cómo lo corriges? Escribe la firma corregida de la función:
+  void incrementar(Contador& c) _________________________________
+
+────────────────────────────────────────────────────────────────
+B2. (8 pts) El siguiente código también compila. Sin
+ejecutarlo, responde:
+
+  class Animal {
+  protected:
+      string nombre;
+  public:
+      Animal(string n) : nombre(n) {}
+      void hablar() {
+          cout << nombre << " hace un sonido." << endl;
+      }
+  };
+
+  class Perro : public Animal {
+  public:
+      Perro(string n) : Animal(n) {}
+      void hablar() {
+          cout << nombre << " dice: Guau!" << endl;
+      }
+  };
+
+  int main() {
+      Animal* a = new Perro("Rex");
+      a->hablar();
+      delete a;
+      return 0;
+  }
+
+  a) (3 pts) ¿Qué imprime a->hablar()? ¿Por qué imprime
+     ESO y no la versión de Perro?
+     Rex hace un sonido. ____________________________________
+     Ya que está utilizando la función de Animal y no la de Perro
+
+  b) (3 pts) ¿Qué cambio de UNA PALABRA en la clase Animal
+     haría que imprimiera la versión de Perro? Explica el
+     mecanismo que activa ese cambio.
+     override _______________________________________________
+     Esto le dice al compilador que para Perro reescribiremos
+     el método de la clase padre.
+     
+  c) (2 pts) ¿Hay algún problema con el delete a? ¿Por qué?
+     No declaramos a como nullptr luego de la eliminacion, por
+     lo que tenemos un dangling pointer. ____________________
+
+────────────────────────────────────────────────────────────────
+B3. (7 pts) Escribe qué imprime cada fragmento SIN usar IDE.
+Si el fragmento tiene comportamiento indefinido, escríbelo
+y explica por qué.
+
+  Fragmento 1:
+    int arr[] = {5, 10, 15, 20};
+    int* p = arr;
+    p++;
+    cout << *p << endl;
+    cout << *(p + 1) << endl;
+  Imprime: 10\n 15\n___________________________________________
+
+  Fragmento 2:
+    int* p = new int(3);
+    delete p;
+    p = nullptr;
+    cout << *p << endl;
+  Imprime / ocurre: No se sabe ________________________________
+  Por qué: Porque no está apuntando a nada ____________________
+
+  Fragmento 3:
+    int buscar(int a, int b)   { return a + b; }
+    int buscar(int a, int b, int c) { return a + b + c; }
+    cout << buscar(2, 3) << endl;
+    cout << buscar(1, 2, 3) << endl;
+  Imprime: 5\n 6\n_____________________________________________
